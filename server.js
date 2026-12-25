@@ -15,6 +15,8 @@ const { getJwtSecret } = require('./config/constants');
 getJwtSecret();
 
 const app = express();
+// Trust Render / reverse-proxy headers so express-rate-limit tracks real client IPs
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB (auto-fallback to local MongoDB in dev if Atlas IP is blocked)
