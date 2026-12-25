@@ -48,25 +48,31 @@ connectDatabase();
 // CORS allowlist
 const envOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-const defaultDevOrigins = [
+const allowAllOrigins = envOrigins.includes('*');
+
+const defaultOrigins = [
+  'https://pocketgpt-ai.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:3000',
   'http://127.0.0.1:3000',
 ];
 
-const allowedOrigins = new Set([...defaultDevOrigins, ...envOrigins]);
+const allowedOrigins = new Set([...defaultOrigins, ...envOrigins]);
 
 app.use(cors({
   origin(origin, callback) {
-    // Allow non-browser requests, Chrome Extension origins, and allowlisted web origins
+    const normalized = origin ? origin.replace(/\/$/, '') : '';
+    // Allow non-browser requests, Chrome Extension origins, wildcard (*), Vercel previews, and allowlisted origins
     if (
-      !origin ||
-      origin.startsWith('chrome-extension://') ||
-      allowedOrigins.has(origin)
+      !normalized ||
+      allowAllOrigins ||
+      normalized.startsWith('chrome-extension://') ||
+      normalized.endsWith('.vercel.app') ||
+      allowedOrigins.has(normalized)
     ) {
       return callback(null, true);
     }
