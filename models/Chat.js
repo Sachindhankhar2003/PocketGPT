@@ -10,6 +10,10 @@ const MessageSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  model: {
+    type: String,
+    default: ''
+  },
   timestamp: {
     type: Date,
     default: Date.now
@@ -20,11 +24,14 @@ const ChatSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: false
+    required: true,
+    index: true
   },
   title: {
     type: String,
-    default: 'New Conversation'
+    default: 'New Conversation',
+    trim: true,
+    maxlength: 120
   },
   messages: [MessageSchema],
   systemContext: {
@@ -40,7 +47,9 @@ const ChatSchema = new mongoose.Schema({
     default: 0
   }
 }, {
-  timestamps: true  // Adds createdAt and updatedAt automatically
+  timestamps: true
 });
+
+ChatSchema.index({ userId: 1, updatedAt: -1 });
 
 module.exports = mongoose.model('Chat', ChatSchema);
